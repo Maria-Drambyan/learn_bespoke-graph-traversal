@@ -608,6 +608,14 @@ function pickTraffic(graph, startId, goalId, correctPath, distractorPath, count)
   return unique;
 }
 
+// Traffic only punishes choosing the wrong algorithm. A DFS setup has no single
+// reference route (the Learn course's DFS visits neighbours in alphabetical
+// order and several variants are valid), so a correct DFS solution could drive
+// straight into traffic. DFS scenes therefore carry no traffic cars.
+function usesTraffic(correctAlgorithm) {
+  return correctAlgorithm !== 'dfs';
+}
+
 function pathHitsTraffic(path, trafficCars) {
   const trafficSet = new Set(trafficCars || []);
   return (path || []).some((nodeId) => trafficSet.has(nodeId));
@@ -659,6 +667,11 @@ export function generateCityMap({ correctAlgorithm = 'bfs', difficulty = 'medium
     distractorScore = distractor.score;
     if (distractorScore < 1) continue;
 
+    if (!usesTraffic(validCorrect)) {
+      trafficCars = [];
+      break;
+    }
+
     const candidateTraffic = pickTraffic(
       graph,
       template.startId,
@@ -699,14 +712,16 @@ export function generateCityMap({ correctAlgorithm = 'bfs', difficulty = 'medium
     distractorResult = distractor.result;
     distractorScore = distractor.score;
 
-    trafficCars = pickTraffic(
-      graph,
-      template.startId,
-      template.goalId,
-      targetResult.path,
-      distractorResult.path,
-      cfg.trafficCount
-    );
+    trafficCars = usesTraffic(validCorrect)
+      ? pickTraffic(
+          graph,
+          template.startId,
+          template.goalId,
+          targetResult.path,
+          distractorResult.path,
+          cfg.trafficCount
+        )
+      : [];
   }
 
   if (template?.name) {
