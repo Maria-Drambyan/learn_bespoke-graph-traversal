@@ -74,8 +74,8 @@ async function runStudent(graph, startId, goalId, trafficCars = []) {
     throw new Error('Could not load student solution (expected /solution.js or /student-solution.js).');
   }
   const normalizedSource = rawSource
-    .replace(/export\s+function\s+solvePath/g, 'function solvePath')
-    .replace(/export\s+\{[^}]*\};?/g, '');
+    .replace(/export\s+\{[^}]*\};?/g, '')
+    .replace(/^(\s*)export\s+(?=(?:async\s+)?(?:function|class|const|let|var)\b)/gm, '$1');
 
   const workerSource = `
 ${normalizedSource}
