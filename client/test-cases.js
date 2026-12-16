@@ -709,6 +709,13 @@ export function generateCityMap({ correctAlgorithm = 'bfs', difficulty = 'medium
     );
   }
 
+  // DFS returns a valid route, not a particular one, so traffic placed relative
+  // to this app's own DFS route would crash correct student routes. Only the
+  // shortest-path algorithms are graded against traffic.
+  if (validCorrect === 'dfs') {
+    trafficCars = [];
+  }
+
   if (template?.name) {
     lastTemplateBySetup.set(setupKey, template.name);
   }

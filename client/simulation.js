@@ -73,9 +73,13 @@ async function runStudent(graph, startId, goalId, trafficCars = []) {
   if (!rawSource) {
     throw new Error('Could not load student solution (expected /solution.js or /student-solution.js).');
   }
+  // The worker runs the source as a classic script, so every ES module `export`
+  // must go: `export { ... }` lists, and the keyword on any declaration
+  // (solvePath and helper functions such as buildAdjacency alike).
   const normalizedSource = rawSource
-    .replace(/export\s+function\s+solvePath/g, 'function solvePath')
-    .replace(/export\s+\{[^}]*\};?/g, '');
+    .replace(/^[ \t]*export\s+\{[^}]*\};?[ \t]*$/gm, '')
+    .replace(/^([ \t]*)export\s+default\s+(?=(?:async\s+)?function\b)/gm, '$1')
+    .replace(/^([ \t]*)export\s+(?=(?:async\s+)?function\b|const\b|let\b|var\b|class\b)/gm, '$1');
 
   const workerSource = `
 ${normalizedSource}
